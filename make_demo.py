@@ -43,8 +43,13 @@ def main():
         out.append("## 问：%s\n" % q)
         out.append("*%s*\n" % kind)
         if not doc.get("answer"):
-            out.append("> 未作答：%s\n" % (doc.get("note") or "语料里没有相关内容"))
-            out.append("（拒答，不拼一个像答案的东西。）\n")
+            out.append("> **%s**：%s\n" % ("拒·要参数" if doc.get("mode") == "need_params" else "拒·指来源",
+                                          doc.get("note") or "语料里没有相关内容"))
+            for i, x in enumerate(doc.get("ask") or [], 1):
+                out.append("%d. %s" % (i, x))
+            for s in (doc.get("sources") or [])[:3]:
+                out.append("- 库里可参考：`%s` §%s（score %.1f）" % (s["file"], s["section"], s["score"]))
+            out.append("\n（不拼一个像答案的东西；给的是下一步该去哪儿。）\n")
             continue
         n_answered += 1
         ans = esc(doc["answer"])
