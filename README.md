@@ -83,3 +83,9 @@ geo-qa/
 ## 九、许可
 
 代码 MIT。语料是自己仓库的文档，随本仓一并公开；其中引用的第三方数据（Sentinel-2、Copernicus DEM、OSM）许可见各仓库 README。
+
+## 依赖
+
+**零第三方依赖**：`build_corpus.py` / `search.py` / `eval_qa.py` / `ask.py` 只用到标准库
+（`json` / `math` / `re` / `collections`），检索引擎是纯 Python 的 BM25 实现，Python ≥ 3.9 即可直接跑。
+不需要 `pip install`，也不需要向量库或模型权重。
