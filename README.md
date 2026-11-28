@@ -51,6 +51,7 @@ python ask.py "窄比例尺为什么漏检"            # 答一句 + 出处 + �
 python ask.py "图件六类要素是哪六类" --json   # 结构化输出
 python search.py "缓冲区" --repo metro-coverage-analysis --doc   # 只翻某个仓
 python eval_qa.py --md build/eval_geo_qa.md  # 重跑评测
+python make_demo.py                          # 重跑样例 → examples/qa_demo.md
 ```
 
 `ask.py` 两道拒答闸：问题里过半的词不在语料词表（问的是语料外的事，如「今天成都天气」）→ 直接说没有；最高分低于 20 → 说没有。宁可说没有，也不拼一个像答案的东西出来。
@@ -64,11 +65,27 @@ python eval_qa.py --md build/eval_geo_qa.md  # 重跑评测
 5. **20 条样本太小**：一条题的分差是 5 个百分点，0.85 与 0.90 之间没有统计意义。
 6. **中文没分词**：字二元组在专名（「阿坝州」「YlOrRd」）上会切碎，靠单字兜底，召回够但排序略糙。
 
-## 七、依赖
+## 七、样例输出（`examples/qa_demo.md`）
 
-只用到 Python 标准库（`json` / `re` / `math` / `collections`）。没有第三方包，`python 3.8+` 即可跑。
+`make_demo.py` 用 6 条固定问题把整条链路跑一遍，结果原样落盘，**不做手工润色**：
 
-## 八、目录
+| 问句 | 结果 | 落到哪 |
+|---|---|---|
+| 窄比例尺为什么漏检 | 答得出 | `map-layout-qc/docs/W15-拟真图件留出集.md` §六 |
+| 图件六类要素是哪六类 | 答得出（整表回） | `map-layout-qc/docs/体检报告样例.md` §六类要素 |
+| 坐标转换为什么不能直接套公式 | 答得出 | `coord-transform/README.md` §转换函数 |
+| NDVI 两期为什么做偏移校正 | 答得出 | `ndvi-chengdu/docs/数据质量报告.md` §4 |
+| 拼图页怎么分面板 | 答得出（整表回） | `map-layout-qc/README.md` §六之四 |
+| 今天成都天气怎么样 | **拒答** | 词表闸：问题里过半的词不在语料词表 |
+
+样例里要如实看的两点：① 「NDVI 两期为什么做偏移校正」命中了正确小节（score 100.7），但摘出的那句是「原始数字一并保留、不做隐藏」，属**同一小节的旁证句而不是主因句**——正是第六节局限 1（摘句式答不精）的具体样貌；② 「拼图页怎么分面板」回的是评测表，不是解释段落（局限 2）。
+
+## 八、依赖
+
+**零第三方依赖**：`build_corpus.py` / `search.py` / `ask.py` / `eval_qa.py` / `make_demo.py` 只用到标准库
+（`json` / `re` / `math` / `os` / `sys` / `collections`）。不用 `pip install`，不需要向量库或模型权重，`python 3.9+` 直接跑。
+
+## 九、目录
 
 ```
 geo-qa/
@@ -76,16 +93,12 @@ geo-qa/
 ├─ search.py           # BM25（字二元组 + 停用词 + 字段加权 + 文档先验）
 ├─ ask.py              # 检索 → 摘句/回表 → 带出处；两道拒答闸
 ├─ eval_qa.py          # 20 条评测，段级/文档级对照
+├─ make_demo.py        # 跑固定问题集 → examples/qa_demo.md
 ├─ corpus.jsonl        # 语料（583 段）
+├─ examples/qa_demo.md # 真实问答样例（6 问，5 答 1 拒）
 └─ build/eval_geo_qa.md  # 评测表（可复跑覆盖）
 ```
 
-## 九、许可
+## 十、许可
 
 代码 MIT。语料是自己仓库的文档，随本仓一并公开；其中引用的第三方数据（Sentinel-2、Copernicus DEM、OSM）许可见各仓库 README。
-
-## 依赖
-
-**零第三方依赖**：`build_corpus.py` / `search.py` / `eval_qa.py` / `ask.py` 只用到标准库
-（`json` / `math` / `re` / `collections`），检索引擎是纯 Python 的 BM25 实现，Python ≥ 3.9 即可直接跑。
-不需要 `pip install`，也不需要向量库或模型权重。
